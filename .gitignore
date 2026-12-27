@@ -1,0 +1,13 @@
+build/
+*.apk
+*.keystore
+*.bin
+*.cue
+*.iso
+*.cdr
+*.exe
+*.EXE
+SLUS_*
+*.raw
+*.ppm
+__pycache__/
