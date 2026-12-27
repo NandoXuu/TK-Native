@@ -67,6 +67,27 @@ In a headless test on the author's phone: 164% of full speed with the old static
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
+## Test device
+
+| | |
+|---|---|
+| Phone | Xiaomi Redmi 13C 5G (23124RN87G) |
+| SoC | MediaTek MT6835, 8 cores (2+6) up to 2.20 GHz |
+| GPU | Mali-G57 MC2 |
+| RAM | 8 GB |
+| Display | 720x1600, 60 Hz |
+| System | Android 15, aarch64 |
+
+Core-only speed measured in Termux (no Android video or audio), 3000 frames:
+
+| Build | Speed |
+|---|---|
+| Main | 232–236% |
+| RTC Edition, idle | 182–237% |
+| RTC Edition, corrupting graphics, sound and 3D | 180–221% |
+
+Results vary a lot between runs on this phone, so small differences are not meaningful.
+
 ## Warnings and known limits
 
 - **Never publish** disc images or executables.
