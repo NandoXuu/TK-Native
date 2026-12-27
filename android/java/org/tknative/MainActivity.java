@@ -7,8 +7,6 @@ import android.database.Cursor;
 import android.graphics.Color;
 import android.media.*;
 import android.net.Uri;
-import android.view.ViewGroup;
-import android.widget.FrameLayout;
 import android.os.Build;
 import android.os.Environment;
 import java.io.File;
@@ -22,9 +20,6 @@ import android.widget.*;
 public final class MainActivity extends Activity {
     private static final int PICK_DISC = 1;
     private GameView view;
-    private final RtcPanel rtc = new RtcPanel();
-    private FrameLayout root;
-    private Uri lastDisc, lastCue;
     private Thread emulation;
     private volatile boolean running;
     private boolean booted;
@@ -35,11 +30,6 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         view = new GameView(this, bits -> { touchBits = bits; sendPad(); });
-        view.onRtc = () -> rtc.toggle(this, root, () -> {
-            stopEmulation();
-            boot(lastDisc, lastCue);
-            startEmulation();
-        });
         view.analog = getPreferences(MODE_PRIVATE).getBoolean("analog", true);
         view.hidden = getPreferences(MODE_PRIVATE).getBoolean("hidden", false);
         view.smooth = getPreferences(MODE_PRIVATE).getBoolean("smooth", false);
@@ -177,15 +167,7 @@ public final class MainActivity extends Activity {
         } catch (Exception error) {
             booted = false;
         }
-        if (booted) {
-            lastDisc = disc;
-            lastCue = cue;
-            if (view.getParent() != null) ((ViewGroup) view.getParent()).removeView(view);
-            root = new FrameLayout(this);
-            root.addView(view);
-            setContentView(root);
-            rtc.reset();
-        }
+        if (booted) setContentView(view);
         return booted;
     }
 
@@ -212,7 +194,6 @@ public final class MainActivity extends Activity {
                     since = now;
                     frames = 0;
                 }
-                rtc.tick();
                 int count = Native.runFrame(samples);
                 synchronized (view.frame) {
                     int dimensions = Native.copyFrame(view.frame);

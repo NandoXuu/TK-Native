@@ -1,7 +1,6 @@
 // Ties the parts together for a frontend.
 #include "emulator.h"
 #include <string.h>
-#include "rtc.h"
 
 Bus bus;
 Cpu cpu;
@@ -14,7 +13,6 @@ bool emu_start(FILE *disc, FILE *cue)
         return false;
 
     run_init();
-    gte_warp = 0;
     return true;
 }
 

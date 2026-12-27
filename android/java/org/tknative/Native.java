@@ -9,6 +9,5 @@ final class Native {
     static native boolean start(int discFd, int cueFd);
     static native int runFrame(short[] audio);
     static native int copyFrame(Bitmap bitmap);
-    static native void strike(int targets, int intensity, int seed);
     static native void setPad(int buttons);
 }

@@ -1,5 +1,4 @@
 // Geometry coprocessor (3D math).
-#include "rtc.h"
 #include "psx.h"
 
 #define D (gte->data)
@@ -260,7 +259,7 @@ uint32_t gte_read(const Gte *gte, unsigned index)
 void gte_write(Gte *gte, unsigned index, uint32_t value)
 {
     if (index >= 32) {
-        C[index - 32] = index < 37 ? value ^ gte_warp : value;
+        C[index - 32] = value;
         return;
     }
 

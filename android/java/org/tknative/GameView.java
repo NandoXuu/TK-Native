@@ -37,8 +37,6 @@ final class GameView extends View {
     private final Button r1 = add("R1", Pad.R1, false), r2 = add("R2", Pad.R2, false);
     private final Button select = add("SELECT", Pad.SELECT, false), start = add("START", Pad.START, false);
     private final Button mode = add("STICK", 0, false), hide = add("HIDE", 0, false);
-    private final Button rtc = add("RTC", 0, false);
-    Runnable onRtc;
     private final PointF center = new PointF(), knob = new PointF();
     private final Listener listener;
     private float radius, unit;
@@ -62,7 +60,6 @@ final class GameView extends View {
 
     @Override
     protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
-        place(rtc, width / 2f, height * 0.13f, height * 0.08f, height * 0.04f);
         unit = height / 10f;
         radius = unit * 1.7f;
         center.set(unit * 2.4f, height - unit * 3f);
@@ -99,7 +96,7 @@ final class GameView extends View {
                     new RectF(left, top, left + width, top + height), picture);
         }
         for (Button button : buttons) {
-            if (hidden && button != hide && button != rtc) continue;
+            if (hidden && button != hide) continue;
             boolean down = button.bit != 0 && (pressed & button.bit) != 0;
             drawShape(canvas, button.area, button.round, down);
             paint.setStyle(Paint.Style.FILL);
@@ -153,8 +150,7 @@ final class GameView extends View {
         boolean isUp = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP;
         if (isDown) {
             float x = event.getX(index), y = event.getY(index);
-            if (rtc.area.contains(x, y)) onRtc.run();
-            else if (hide.area.contains(x, y)) hidden = !hidden;
+            if (hide.area.contains(x, y)) hidden = !hidden;
             else if (!hidden && mode.area.contains(x, y)) analog = !analog;
             else if (!hidden && Math.hypot(x - center.x, y - center.y) < radius * 1.3f) stickPointer = event.getPointerId(index);
         }
