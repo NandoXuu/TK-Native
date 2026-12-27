@@ -80,3 +80,8 @@ Unofficial fan project, not affiliated with or endorsed by Bandai Namco or Sony.
 - Claude (Anthropic): AI collaborator
 
 Code released under the [MIT License](LICENSE).
+
+## Editions
+
+- **Main** (this branch): the game as it is.
+- **[RTC Edition](https://github.com/NandoXuu/TK-Native/tree/rtc-edition)**: adds a real-time corruptor. Performance is lower on some devices (tested).
