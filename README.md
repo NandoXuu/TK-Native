@@ -16,22 +16,17 @@ A static recompilation experiment that runs **Tekken (PS1, SLUS-00006)** nativel
 
 ## Features
 
-- MIPS R3000 interpreter and MIPS-to-C block recompiler
+- On-device recompiler: translates your game's MIPS code to ARM64 while it runs
 - GTE, software GPU, MDEC video, SPU, CD-ROM and CD audio
 - BIOS calls replaced in C, so no BIOS file is needed
 - Touch controls (stick or D-pad), gamepad support and pause menu
 - Nearest or smooth video filter and an on-screen speed counter
 
-## Two kinds of build
+## How it works
 
-| | Release APK | Personal build |
-|---|---|---|
-| How the game runs | Interpreter | Recorded blocks run as native code |
-| Speed | **Slow** | Smooth on the author's phone |
-| Contains game code | No | **Yes** |
-| Can be shared | Yes | **Never** |
+Download the APK, pick your own dump and play. The app reads the game code from **your** disc and translates it to native ARM64 in memory. The APK contains no game code, and nothing translated is saved to storage.
 
-The APK on the Releases page is the interpreter build. For good speed, build your own.
+Most simple arithmetic and logic instructions become ARM64 instructions. Loads, stores, branches, GTE and the rest call C routines.
 
 ## Build on Termux
 
@@ -43,16 +38,12 @@ git clone https://github.com/NandoXuu/TK-Native && cd TK-Native
 
 The script needs an `android.jar` (`ANDROID_JAR`, default `$PREFIX/share/java/android.jar`) and links resources against `/system/framework/framework-res.apk` (`RESOURCE_JAR`).
 
-### Personal build
+### Headless runner
 
 ```sh
 make
-./build/tknative-cli game.bin -a -f 20000 -r build/blocks.bin   # 1. record
-python3 tools/generate.py build/blocks.bin                      # 2. translate to C
-./scripts/build-apk.sh --recomp                                 # 3. compile with -O3 and LTO
+./build/tknative-cli game.bin -a -f 3000
 ```
-
-Both steps 1 and 3 take several minutes. `game.cue` must sit next to `game.bin`. `-a` presses buttons automatically; code it never reaches stays in the interpreter.
 
 ## Play
 
@@ -62,19 +53,21 @@ Install the APK, tap **Select files** and pick both the `.bin` and the `.cue`. O
 
 1. Analyzed the executable and wrote an R3000 interpreter.
 2. Added the console hardware until the game booted and fought.
-3. Recorded executed blocks and translated them to C.
-4. Wrapped the core in an Android app.
-5. Tuned compiler flags (`-O3`, LTO). In a headless test this went from 128% to 164% of full speed. Profile-guided optimization did not help.
+3. Wrapped the core in an Android app.
+4. Built a first static recompiler from recorded blocks.
+5. Replaced it with the on-device recompiler, so no game code has to be shipped.
+
+In a headless test on the author's phone: 164% of full speed with the old static build, 220% with the on-device recompiler.
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Warnings and known limits
 
-- **Never publish** `build/`, a `--recomp` APK, disc images or executables.
+- **Never publish** disc images or executables.
 - No memory card, so progress is not saved.
 - No SPU reverb, noise or pitch modulation.
 - Timing and GTE precision are approximate.
-- Recorded coverage is small (intro and one fight), so other content may be slower.
+- Speed depends on your phone. If the system blocks executable memory, the app falls back to the slow interpreter.
 - Only arm64-v8a, Android 8.0+. Other discs or regions are untested.
 
 ## Legal

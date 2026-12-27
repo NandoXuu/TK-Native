@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Builds the APK on Termux. Needs: clang openjdk-21 aapt d8 apksigner zip ecj
-# Use --recomp to include code generated from your disc (personal use only).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -11,19 +10,12 @@ OUT=build/apk
 rm -rf "$OUT"
 mkdir -p "$OUT/classes" "$OUT/lib/arm64-v8a"
 
-SOURCES=$(ls core/*.c | grep -v no_blocks.c)
 NAME=tknative.apk
-if [ "${1:-}" = "--recomp" ]; then
-    BLOCKS=$(ls build/gen/*.c)
-    NAME=tknative-personal.apk
-else
-    BLOCKS=core/no_blocks.c
-fi
 
 echo "Compiling native library"
 clang --target=aarch64-linux-android26 -std=gnu11 -O3 -flto -fomit-frame-pointer -fno-strict-aliasing -fPIC -shared -Icore \
     -Wl,-z,max-page-size=16384 -o "$OUT/lib/arm64-v8a/libtknative.so" \
-    $SOURCES android/jni/app.c $BLOCKS -llog -ljnigraphics -lm
+    core/*.c android/jni/app.c -llog -ljnigraphics -lm
 
 echo "Compiling Java"
 javac --release 8 -classpath "$ANDROID_JAR" -d "$OUT/classes" android/java/org/tknative/*.java

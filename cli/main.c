@@ -1,5 +1,5 @@
-// Headless runner: used to test the core and to record blocks for the recompiler.
 #include "emulator.h"
+#include "block.h"
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -42,14 +42,13 @@ static void save_screen(const char *directory, unsigned long frame)
 int main(int argc, char **argv)
 {
     if (argc < 2) {
-        fprintf(stderr, "usage: %s <disc.bin> [-f frames] [-a] [-r blocks.bin] [-s dir] [-w audio.raw]\n", argv[0]);
+        fprintf(stderr, "usage: %s <disc.bin> [-f frames] [-a] [-s dir] [-w audio.raw]\n", argv[0]);
         return 1;
     }
 
     unsigned long frames = 600;
     const char *screens = NULL;
     FILE *audio = NULL;
-    static Recorder recorder;
     bool auto_press = false;
 
     for (int i = 2; i < argc; i++) {
@@ -61,8 +60,6 @@ int main(int argc, char **argv)
             frames = strtoul(argv[++i], NULL, 10);
         else if (!strcmp(argv[i], "-s") && has_value)
             screens = argv[++i];
-        else if (!strcmp(argv[i], "-r") && has_value)
-            recorder.file = fopen(argv[++i], "wb");
         else if (!strcmp(argv[i], "-w") && has_value)
             audio = fopen(argv[++i], "wb");
     }
@@ -80,16 +77,8 @@ int main(int argc, char **argv)
     clock_gettime(CLOCK_MONOTONIC, &begin);
 
     while (bus.hw.vblank_count < frames) {
-        uint64_t frame = bus.hw.vblank_count;
 
-        if (recorder.file) {
-            while (bus.hw.vblank_count == frame) {
-                record_step(&recorder, &cpu);
-                cpu_step(&cpu);
-            }
-        } else {
-            emu_run_frame();
-        }
+        emu_run_frame();
 
         int count = emu_take_audio(samples, SPU_OUTPUT_SIZE);
 
@@ -106,14 +95,11 @@ int main(int argc, char **argv)
     clock_gettime(CLOCK_MONOTONIC, &end);
     double wall = (double)(end.tv_sec - begin.tv_sec) + (double)(end.tv_nsec - begin.tv_nsec) / 1e9;
 
-    if (recorder.file)
-        fclose(recorder.file);
-
     if (audio)
         fclose(audio);
 
     printf("frames: %lu  time: %.1f s  speed: %.0f%%\n", frames, wall, 100.0 * ((double)frames / 59.94) / wall);
     printf("non-silent samples: %llu  unknown instructions: %llu\n", loud, (unsigned long long)cpu.unknown_instructions);
-    printf("audio play commands: %llu  compiled blocks: %u\n", (unsigned long long)bus.cd.commands[3], generated_block_count);
+    printf("audio play commands: %llu  interpreted instructions: %llu\n", (unsigned long long)bus.cd.commands[3], (unsigned long long)run_fallback_count());
     return 0;
 }

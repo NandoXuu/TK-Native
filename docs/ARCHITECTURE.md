@@ -5,9 +5,8 @@
 | Path | Contents |
 |---|---|
 | `core/` | Portable C runtime |
-| `cli/` | Headless runner used for testing and recording |
+| `cli/` | Headless runner used for testing |
 | `android/` | Java app, JNI glue and resources |
-| `tools/` | Recompiler (`generate.py`) |
 | `scripts/` | APK build script |
 
 ## Core modules
@@ -15,7 +14,7 @@
 | File | Role |
 |---|---|
 | `cpu.c`, `exec.h` | Interpreter and shared instruction semantics |
-| `run.c`, `record.c`, `block.h` | Block dispatch and recording |
+| `run.c`, `block.h` | ARM64 recompiler and dispatch |
 | `bus.c`, `hw.c` | Memory map, timers, interrupts, DMA |
 | `gte.c`, `gpu.c`, `mdec.c`, `spu.c` | Geometry, graphics, video, sound |
 | `cd.c`, `iso.c`, `exe.c` | Disc access and boot |
@@ -24,7 +23,7 @@
 
 ## Recompilation
 
-The recorder stores each straight-line block the game executes. `generate.py` turns every block into a C function. At run time a compiled block is used only if the bytes in RAM still match the recorded ones; otherwise the interpreter runs. This keeps overlays and self-modifying code correct.
+`run.c` translates each basic block the first time it runs and caches it in executable memory. Before reuse, the block is compared with the bytes in RAM, so overlays and self-modifying code are translated again. Simple integer instructions are emitted as ARM64; everything else calls the shared routines in `exec.h`. BIOS entry points use the interpreter.
 
 ## Android
 
