@@ -83,7 +83,12 @@ Unofficial fan project, not affiliated with or endorsed by Bandai Namco or Sony.
 
 ## Credits
 
-- [NandoXuu](https://github.com/NandoXuu): author
-- Claude (Anthropic): AI collaborator
+- [NandoXuu](https://github.com/NandoXuu): autor (Project initiation, construction of the main architecture,
+- Interpreter construction. 
+- Claude (Anthropic): AI collaborator and Assistant
 
 Code released under the [MIT License](LICENSE).
+
+
+
+
