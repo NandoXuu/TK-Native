@@ -22,6 +22,10 @@ A static recompilation experiment that runs **Tekken (PS1, SLUS-00006)** nativel
 - Touch controls (stick or D-pad), gamepad support and pause menu
 - Nearest or smooth video filter and an on-screen speed counter
 
+## RTC corruptor
+
+Tap **RTC** in game to corrupt graphics, sound, game memory or 3D math in real time, with adjustable intensity, auto mode and seed replay. Only emulated memory changes; your disc image is never modified. Corrupting game memory may freeze the game: use **Reset game** or restart the app.
+
 ## How it works
 
 Download the APK, pick your own dump and play. The app reads the game code from **your** disc and translates it to native ARM64 in memory. The APK contains no game code, and nothing translated is saved to storage.
@@ -67,7 +71,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - No memory card, so progress is not saved.
 - No SPU reverb, noise or pitch modulation.
 - Timing and GTE precision are approximate.
-- Speed depends on your phone. If the system blocks executable memory, the app falls back to the slow interpreter.
+- **Performance is lower on some devices (tested).** Speed depends on your phone. If the system blocks executable memory, the app falls back to the slow interpreter.
 - Only arm64-v8a, Android 8.0+. Other discs or regions are untested.
 
 ## Legal

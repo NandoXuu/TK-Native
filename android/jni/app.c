@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <unistd.h>
 #include "emulator.h"
+#include "rtc.h"
 
 static FILE *open_descriptor(int fd)
 {
@@ -64,4 +65,11 @@ JNIEXPORT void JNICALL Java_org_tknative_Native_setPad(JNIEnv *env, jclass type,
     (void)env;
     (void)type;
     emu_set_pad((uint16_t)buttons);
+}
+
+JNIEXPORT void JNICALL Java_org_tknative_Native_strike(JNIEnv *env, jclass type, jint targets, jint intensity, jint seed)
+{
+    (void)env;
+    (void)type;
+    rtc_strike(targets, intensity, (uint32_t)seed);
 }
