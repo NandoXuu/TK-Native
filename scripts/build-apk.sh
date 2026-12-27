@@ -22,7 +22,7 @@ javac --release 8 -classpath "$ANDROID_JAR" -d "$OUT/classes" android/java/org/t
 d8 --min-api 26 --lib "$ANDROID_JAR" --output "$OUT" $(find "$OUT/classes" -name '*.class')
 
 echo "Packaging"
-aapt package -f -M android/AndroidManifest.xml -S android/res -I "$RESOURCE_JAR" -F "$OUT/unsigned.apk"
+aapt package -f --rename-manifest-package org.tknative.rtc -M android/AndroidManifest.xml -S android/res -I "$RESOURCE_JAR" -F "$OUT/unsigned.apk"
 (cd "$OUT" && zip -q -r unsigned.apk classes.dex lib)
 zipalign -f 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 

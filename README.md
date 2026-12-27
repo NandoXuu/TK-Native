@@ -1,4 +1,6 @@
-# TK-Native: Project
+# TK-Native: Project — RTC Edition
+
+Same project as the [main edition](https://github.com/NandoXuu/TK-Native), plus a real-time corruptor. It installs as a separate app.
 
 A static recompilation experiment that runs **Tekken (PS1, SLUS-00006)** natively on Android ARM64. Written from scratch in C, with a small Java app on top.
 
